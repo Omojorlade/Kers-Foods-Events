@@ -1,9 +1,17 @@
+
 import type { NextConfig } from "next";
 
+const supabaseUrl =
+  process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+const supabaseHost = supabaseUrl
+  ? new URL(supabaseUrl).hostname
+  : "example.supabase.co";
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+
   turbopack: {
     rules: {
       "*.css": {
@@ -11,6 +19,19 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+
+  // Allow product images from Supabase Storage
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: supabaseHost,
+        port: "",
+        pathname:
+          "/storage/v1/object/public/product-images/**",
+      },
+    ],
   },
 };
 
