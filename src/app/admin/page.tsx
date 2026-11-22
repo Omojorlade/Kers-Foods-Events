@@ -1,0 +1,129 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { requireAdmin } from "@/lib/require-admin";
+import { adminLogout } from "@/app/admin/actions";
+import Link from "next/link";
+
+async function DashboardContent() {
+  // Wait for an actual request before checking authentication.
+  await connection();
+
+  const { email } = await requireAdmin();
+
+  return (
+    <main className="min-h-screen bg-[#F8F5ED]">
+      <header className="bg-[#103F32] px-6 py-5 text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="font-serif text-2xl text-[#C8A86B]">
+              KERS Admin Dashboard
+            </h1>
+
+            <p className="mt-1 text-xs text-white/80">
+              Foods & Events Management
+            </p>
+          </div>
+
+          <form action={adminLogout}>
+            <button
+              type="submit"
+              className="rounded-lg border border-[#C8A86B] px-5 py-2 text-sm font-medium text-white hover:bg-white/10"
+            >
+              Log Out
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-6 py-12">
+        <h2 className="font-serif text-3xl text-[#103F32]">
+          Welcome to KERS Admin
+        </h2>
+
+        <p className="mt-3 text-gray-700">
+          Signed in as {email || "an authorised administrator"}.
+        </p>
+
+        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {[
+            {
+              title: "Order Requests",
+              description:
+                "Review customer orders and preferred dates.",
+            },
+            {
+              title: "Quotations",
+              description:
+                "Set prices and additional charges manually.",
+            },
+            {
+              title: "Products & Categories",
+              description:
+                "Manage food, photographs and featured items.",
+            },
+            {
+              title: "Catering & Events",
+              description:
+                "Manage event enquiries and bookings.",
+            },
+            {
+              title: "Rentals & Hire",
+              description:
+                "Manage rental requests and availability.",
+            },
+            {
+              title: "Business Settings",
+              description:
+                "Manage contact information and notifications.",
+            },
+          ].map((item) => (
+            <section
+              key={item.title}
+              className="rounded-xl bg-white p-6 shadow-sm"
+            >
+              <h3 className="font-serif text-xl text-[#103F32]">
+                {item.title}
+              </h3>
+
+              <p className="mt-3 text-sm text-gray-600">
+                {item.description}
+              </p>
+
+              {item.title === "Order Requests" ? (
+                <Link
+                    href="/admin/orders"
+                    className="mt-5 inline-block rounded-lg bg-[#103F32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205646]"
+                >
+                    View Order Requests
+                </Link>
+                ) : (
+                <p className="mt-5 text-xs font-medium text-[#A7813B]">
+                    Coming in the next milestone
+                </p>
+                )}
+            </section>
+          ))}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <Suspense
+      fallback={
+        <main
+          className="min-h-screen bg-[#F8F5ED] px-6 py-20"
+          role="status"
+        >
+          <p className="text-center text-[#103F32]">
+            Verifying administrator access...
+          </p>
+        </main>
+      }
+    >
+      <DashboardContent />
+    </Suspense>
+  );
+}
