@@ -5,7 +5,8 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/require-admin";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
-import OrderStatusForm from "@/components/admin/OrderStatusForm";
+// import OrderStatusForm from "@/components/admin/OrderStatusForm";
+import QuotationForm, { type DraftQuote,} from "@/components/admin/QuotationForm";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -97,6 +98,24 @@ async function OrderDetailsContent({
   const items: OrderItem[] = Array.isArray(order.items)
     ? order.items.filter(isOrderItem)
     : [];
+
+  const { data: savedQuote, error: quoteError } =
+    await admin
+      .from("quotations")
+      .select(
+        `items, delivery_charge_pence,
+        setup_charge_pence, other_charge_pence,
+        discount_pence, notes, status`
+      )
+      .eq("order_request_id", order.id)
+      .maybeSingle();
+
+  if (quoteError) {
+    console.error(
+      "Unable to load quotation:",
+      quoteError.message
+    );
+  }  
 
   return (
     <main className="min-h-screen bg-[#F8F5ED] px-5 py-12">
@@ -279,11 +298,30 @@ async function OrderDetailsContent({
             {order.customer_notes || "No additional notes."}
           </p>
         </section>
-        <OrderStatusForm
+        {/* <OrderStatusForm
           key={`${order.id}-${order.status}`}
           orderId={order.id}
           currentStatus={order.status}
-        />
+        /> */}
+        {quoteError ? (
+          <p role="alert" className="mt-6 text-red-700">
+            Quotation information could not be loaded.
+          </p>
+        ) : items.length > 0 ? (
+          <QuotationForm
+            key={`${order.id}-${savedQuote?.status ?? "new"}`}
+            orderId={order.id}
+            items={items}
+            existingQuote={savedQuote as DraftQuote | null}
+          />
+        ) : null}
+
+        <Link
+        href={`/admin/orders/${order.id}/quotation`}
+        className="mt-5 inline-block rounded-lg border border-[#103F32] px-6 py-3 font-semibold text-[#103F32] hover:bg-white"
+      >
+        Preview Saved Quotation
+        </Link>
       </div>
     </main>
   );

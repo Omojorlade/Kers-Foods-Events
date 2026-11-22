@@ -1,11 +1,53 @@
+
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 import { adminLogout } from "@/app/admin/actions";
 import Link from "next/link";
 
+const dashboardItems = [
+  {
+    title: "Order Requests",
+    description: "Review customer orders and preferred dates.",
+    href: "/admin/orders",
+    buttonText: "View Order Requests",
+  },
+  {
+    title: "Quotations",
+    description:
+      "Prepare, finalise and share customer quotations via WhatsApp.",
+    href: "/admin/quotations",
+    buttonText: "Manage Quotations",
+  },
+  {
+    title: "Products & Categories",
+    description: "Manage food, photographs and featured items.",
+    href: null,
+    buttonText: null,
+  },
+  {
+    title: "Catering & Events",
+    description: "Manage event enquiries and bookings.",
+    href: null,
+    buttonText: null,
+  },
+  {
+    title: "Rentals & Hire",
+    description: "Manage rental requests and availability.",
+    href: null,
+    buttonText: null,
+  },
+  {
+    title: "Business Settings",
+    description:
+      "Manage bank details and payment settings for quotations.",
+    href: "/admin/settings",
+    buttonText: "Manage Business Settings",
+  },
+];
+
 async function DashboardContent() {
-  // Wait for an actual request before checking authentication.
+  // Wait for the incoming request before checking authentication.
   await connection();
 
   const { email } = await requireAdmin();
@@ -45,38 +87,7 @@ async function DashboardContent() {
         </p>
 
         <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              title: "Order Requests",
-              description:
-                "Review customer orders and preferred dates.",
-            },
-            {
-              title: "Quotations",
-              description:
-                "Set prices and additional charges manually.",
-            },
-            {
-              title: "Products & Categories",
-              description:
-                "Manage food, photographs and featured items.",
-            },
-            {
-              title: "Catering & Events",
-              description:
-                "Manage event enquiries and bookings.",
-            },
-            {
-              title: "Rentals & Hire",
-              description:
-                "Manage rental requests and availability.",
-            },
-            {
-              title: "Business Settings",
-              description:
-                "Manage contact information and notifications.",
-            },
-          ].map((item) => (
+          {dashboardItems.map((item) => (
             <section
               key={item.title}
               className="rounded-xl bg-white p-6 shadow-sm"
@@ -89,18 +100,18 @@ async function DashboardContent() {
                 {item.description}
               </p>
 
-              {item.title === "Order Requests" ? (
+              {item.href && item.buttonText ? (
                 <Link
-                    href="/admin/orders"
-                    className="mt-5 inline-block rounded-lg bg-[#103F32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205646]"
+                  href={item.href}
+                  className="mt-5 inline-block rounded-lg bg-[#103F32] px-5 py-3 text-sm font-semibold text-white hover:bg-[#205646]"
                 >
-                    View Order Requests
+                  {item.buttonText}
                 </Link>
-                ) : (
+              ) : (
                 <p className="mt-5 text-xs font-medium text-[#A7813B]">
-                    Coming in the next milestone
+                  Coming in the next milestone
                 </p>
-                )}
+              )}
             </section>
           ))}
         </div>
