@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import ProductImage from "@/components/ProductImage";
+import AddToBasket from "@/components/AddToBasket";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -131,16 +132,7 @@ async function ProductDetails({
             </p>
 
             {/* Basket integration comes next */}
-            <div className="mt-8 rounded-xl bg-white p-5">
-              <p className="font-medium text-[#103F32]">
-                Ordering coming soon
-              </p>
-
-              <p className="mt-2 text-sm text-gray-600">
-                Online order requests will be available
-                once our shopping basket is complete.
-              </p>
-            </div>
+            <AddToBasket product={product} />
 
             <Link
               href="/shop"

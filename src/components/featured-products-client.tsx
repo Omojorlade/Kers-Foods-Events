@@ -1,162 +1,101 @@
 
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { getProductImageUrl } from "@/lib/product-images";
 
-type Category = {
+type FeaturedProduct = {
   id: string;
   name: string;
   slug: string;
-};
-
-type Product = {
-  id: string;
-  name: string;
-  slug: string;
-  category_id: string;
+  description: string | null;
   price: number | null;
   image_path: string | null;
 };
 
 type Props = {
-  categories: Category[];
-  products: Product[];
+  products: FeaturedProduct[];
 };
 
+const currency = new Intl.NumberFormat("en-GB", {
+  style: "currency",
+  currency: "GBP",
+});
+
 export default function FeaturedProductsClient({
-  categories,
   products,
 }: Props) {
-  const [category, setCategory] = useState("all");
-
-  const visible = products
-    .filter(
-      (product) =>
-        category === "all" ||
-        product.category_id === category
-    )
-    .slice(0, 4);
-
-  const formatPrice = (price: number | null) => {
-    if (price === null) {
-      return "Price on request";
-    }
-
-    return new Intl.NumberFormat("en-GB", {
-      style: "currency",
-      currency: "GBP",
-    }).format(price);
-  };
-
   return (
-    <section
-      className="section container"
-      aria-labelledby="products-title"
-    >
-      <div className="section-heading">
-        <h2 id="products-title">
-          Our Food & Pastries
-        </h2>
-        <p>
-          Freshly prepared favourites for your
-          next celebration.
-        </p>
-      </div>
-
-      <div
-        className="category-tabs"
-        role="group"
-        aria-label="Filter featured products by category"
-      >
-        <button
-          type="button"
-          className={
-            "pill " + (category === "all" ? "active" : "")
-          }
-          aria-pressed={category === "all"}
-          onClick={() => setCategory("all")}
-        >
-          All Items
-        </button>
-
-        {categories.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={
-              "pill " +
-              (category === item.id ? "active" : "")
-            }
-            aria-pressed={category === item.id}
-            onClick={() => setCategory(item.id)}
-          >
-            {item.name}
-          </button>
-        ))}
-      </div>
-
-      <div className="product-grid">
-        {visible.length === 0 ? (
-          <p className="empty">
-            No featured products in this category yet.
-          </p>
-        ) : (
-          visible.map((product) => {
+    <>
+      {products.length > 0 ? (
+        <div className="product-grid">
+          {products.map((product) => {
             const imageUrl = getProductImageUrl(
               product.image_path
             );
 
             return (
               <article
-                className="product"
                 key={product.id}
+                className="product"
               >
-                <Image
-                  src={
-                    imageUrl ??
-                    "/images/pastries.svg"
-                  }
-                  alt={
-                    imageUrl
-                      ? `Illustrative image of ${product.name}`
-                      : `Placeholder image for ${product.name}`
-                  }
-                  width={550}
-                  height={350}
-                  className="object-cover"
-                />
+                <div className="relative aspect-[4/3] overflow-hidden rounded-t-xl bg-[#E9E0CE]">
+                  {imageUrl ? (
+                    <Image
+                      src={imageUrl}
+                      alt={product.name}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center px-4 text-center text-sm text-[#103F32]">
+                      Product image coming soon
+                    </div>
+                  )}
+                </div>
 
                 <div className="product-content">
                   <h3>{product.name}</h3>
 
-                  <p>
-                    {formatPrice(product.price)}
+                  {product.description && (
+                    <p className="mt-2 text-sm text-gray-600">
+                      {product.description}
+                    </p>
+                  )}
+
+                  <p className="mt-3 font-semibold text-[#103F32]">
+                    {product.price === null
+                      ? "Price on request"
+                      : currency.format(product.price)}
                   </p>
 
                   <Link
-                    className="button button-dark full"
                     href={`/shop/${product.slug}`}
+                    className="button button-dark full"
                   >
                     View Details
                   </Link>
                 </div>
               </article>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      ) : (
+        <p className="py-6 text-center text-gray-600">
+          Featured products will be available soon.
+        </p>
+      )}
 
-      <div className="center">
+      <div className="center mt-10">
         <Link
-          className="button button-outline"
           href="/shop"
+          className="inline-flex items-center justify-center rounded-lg bg-[#103F32] px-8 py-4 font-semibold text-white transition-colors hover:bg-[#205646]"
         >
-          View All Products →
+          View All Food &amp; Pastries →
         </Link>
       </div>
-    </section>
+    </>
   );
 }

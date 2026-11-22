@@ -1,65 +1,49 @@
 
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
-import FeaturedProductsClient from "./featured-products-client";
+import FeaturedProductsClient from "@/components/featured-products-client";
 
 async function FeaturedProductsData() {
-  const [categoryResult, productResult] =
-    await Promise.all([
-      supabase
-        .from("categories")
-        .select("id, name, slug")
-        .eq("is_active", true)
-        .order("sort_order"),
+  const { data: products, error } = await supabase
+    .from("products")
+    .select(
+      "id, name, slug, description, price, image_path"
+    )
+    .eq("is_featured", true)
+    .eq("is_published", true)
+    .eq("is_available", true)
+    .order("name")
+    .limit(4);
 
-      supabase
-        .from("products")
-        .select(
-          "id, name, slug, category_id, price, image_path"
-        )
-        .eq("is_featured", true)
-        .eq("is_published", true)
-        .eq("is_available", true)
-        .order("created_at", {
-          ascending: false,
-        }),
-    ]);
-
-  if (categoryResult.error || productResult.error) {
+  if (error) {
     console.error(
       "Failed to load featured products:",
-      categoryResult.error ?? productResult.error
-    );
-
-    return (
-      <section className="section container">
-        <h2>Our Food & Pastries</h2>
-        <p>Featured products are temporarily unavailable.</p>
-      </section>
+      error.message
     );
   }
 
   return (
-    <FeaturedProductsClient
-      categories={categoryResult.data ?? []}
-      products={productResult.data ?? []}
-    />
+    <FeaturedProductsClient products={products ?? []} />
   );
 }
 
 export function FeaturedProducts() {
   return (
-    <Suspense
-      fallback={
-        <section className="section container">
-          <div className="section-heading">
-            <h2>Our Food & Pastries</h2>
-            <p>Loading featured products...</p>
-          </div>
-        </section>
-      }
-    >
-      <FeaturedProductsData />
-    </Suspense>
+    <section className="section container">
+      <div className="section-heading">
+        <h2>Featured Food &amp; Pastries</h2>
+        <p>A taste of what KERS has to offer.</p>
+      </div>
+
+      <Suspense
+        fallback={
+          <p className="py-8 text-center text-[#103F32]">
+            Loading featured products...
+          </p>
+        }
+      >
+        <FeaturedProductsData />
+      </Suspense>
+    </section>
   );
 }
