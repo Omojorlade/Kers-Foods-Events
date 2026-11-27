@@ -21,9 +21,10 @@ const dashboardItems = [
   },
   {
     title: "Products & Categories",
-    description: "Manage food, photographs and featured items.",
-    href: null,
-    buttonText: null,
+    description:
+      "Manage products, prices, availability, photos and categories.",
+    href: "/admin/products",
+    buttonText: "Manage Products",
   },
   {
     title: "Catering & Events",
@@ -43,6 +44,13 @@ const dashboardItems = [
       "Manage bank details and payment settings for quotations.",
     href: "/admin/settings",
     buttonText: "Manage Business Settings",
+  },
+  {
+    title: "Business Analytics",
+    description:
+      "View verified monthly payments by business category.",
+    href: "/admin/analytics",
+    buttonText: "View Analytics",
   },
 ];
 

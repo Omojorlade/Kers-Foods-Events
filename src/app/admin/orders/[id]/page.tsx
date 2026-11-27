@@ -316,12 +316,38 @@ async function OrderDetailsContent({
           />
         ) : null}
 
-        <Link
-        href={`/admin/orders/${order.id}/quotation`}
-        className="mt-5 inline-block rounded-lg border border-[#103F32] px-6 py-3 font-semibold text-[#103F32] hover:bg-white"
-      >
-        Preview Saved Quotation
-        </Link>
+        
+        <div className="mt-6 flex flex-wrap gap-4">
+          <Link
+            href={`/admin/orders/${order.id}/quotation`}
+            className="inline-block rounded-lg border border-[#103F32] px-6 py-3 font-semibold text-[#103F32] hover:bg-white"
+          >
+            Preview Saved Quotation
+          </Link>
+
+          {savedQuote?.status === "sent" &&
+            ["quoted", "confirmed", "completed"].includes(order.status) && (
+              <Link
+                href={`/admin/orders/${order.id}/payments`}
+                className="inline-block rounded-lg bg-[#103F32] px-6 py-3 font-semibold text-white hover:bg-[#205646]"
+              >
+                Manage Payments
+              </Link>
+            )}
+
+
+          {savedQuote?.status === "sent" &&
+            order.status === "quoted" && (
+              <Link
+                href={`/admin/orders/${order.id}/follow-up`}
+                className="inline-block rounded-lg border border-[#103F32] px-6 py-3 font-semibold text-[#103F32] hover:bg-white"
+              >
+                Send WhatsApp Follow-up
+              </Link>
+            )}
+
+        </div>
+
       </div>
     </main>
   );
