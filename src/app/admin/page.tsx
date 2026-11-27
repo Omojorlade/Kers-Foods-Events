@@ -34,6 +34,13 @@ const dashboardItems = [
   buttonText: "Manage Service Images",
   },
   {
+  title: "Gallery Management",
+  description:
+    "Upload, edit and publish event photograph",
+  href: "/admin/gallery",
+  buttonText: "Manage gallery Images",
+  },
+  {
     title: "Products & Categories",
     description:
       "Manage products, prices, availability, photos and categories.",

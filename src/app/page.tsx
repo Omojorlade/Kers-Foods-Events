@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { FeaturedProducts } from "@/components/featured-products";
 import HeroCarouselServer from "@/components/home/HeroCarouselServer";
 import HomeServiceCards from "@/components/home/HomeServiceCards";
+import RecentEvents from "@/components/home/RecentEvents";
 
 const services = [
   {
@@ -138,28 +139,21 @@ export default function Home() {
         </Link>
       </section>
 
-      {/* RECENT EVENTS */}
-      <section className="section container">
-        <div className="section-heading">
-          <h2>Our Recent Events</h2>
-          <p>
-            Explore the celebrations we&apos;ve supported.
-          </p>
-        </div>
+      
+{/* RECENT EVENTS */}
+<Suspense
+  fallback={
+    <section className="section container">
+      <div className="section-heading">
+        <h2>Our Recent Events</h2>
+        <p>Loading event photographs...</p>
+      </div>
+    </section>
+  }
+>
+  <RecentEvents />
+</Suspense>
 
-        <div className="gallery-grid">
-          {services.map((service) => (
-            <Link key={service.name} href="/gallery">
-              <Image
-                src={service.image}
-                width={460}
-                height={300}
-                alt={`Gallery placeholder: ${service.name}`}
-              />
-            </Link>
-          ))}
-        </div>
-      </section>
     </main>
   );
 }
