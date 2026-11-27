@@ -27,6 +27,13 @@ const dashboardItems = [
   buttonText: "Manage Hero Images",
   },
   {
+  title: "Service Images",
+  description:
+    "Manage the four homepage service photographs",
+  href: "/admin/service-images",
+  buttonText: "Manage Service Images",
+  },
+  {
     title: "Products & Categories",
     description:
       "Manage products, prices, availability, photos and categories.",

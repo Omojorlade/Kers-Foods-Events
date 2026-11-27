@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FeaturedProducts } from "@/components/featured-products";
 import HeroCarouselServer from "@/components/home/HeroCarouselServer";
+import HomeServiceCards from "@/components/home/HomeServiceCards";
 
 const services = [
   {
@@ -95,33 +96,25 @@ export default function Home() {
       </div>
 
       {/* OUR SERVICES */}
-      <section id="services" className="section container">
-        <div className="services-grid">
-          {services.map((service) => (
-            <article className="service" key={service.name}>
-              <Image
-                src={service.image}
-                alt={`Illustrative placeholder for ${service.name}`}
-                width={640}
-                height={460}
-              />
+      
+        {/* OUR SERVICES */}
+        <section id="services" className="section container">
+        <Suspense
+            fallback={
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                {[1, 2, 3, 4].map((number) => (
+                <div
+                    key={number}
+                    className="h-[340px] animate-pulse rounded-2xl bg-[#E9E2D5]"
+                />
+                ))}
+            </div>
+            }
+        >
+            <HomeServiceCards />
+        </Suspense>
+        </section>
 
-              <div className="service-overlay">
-                <h2>{service.name}</h2>
-
-                <p>{service.description}</p>
-
-                <Link
-                  href={service.url}
-                  className="service-link"
-                >
-                  Explore {service.name} →
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
 
       {/* FEATURED PRODUCTS */}
       <FeaturedProducts />
