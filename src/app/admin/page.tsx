@@ -20,6 +20,13 @@ const dashboardItems = [
     buttonText: "Manage Quotations",
   },
   {
+  title: "Website Hero Images",
+  description:
+    "Upload, organise and manage homepage carousel photographs.",
+  href: "/admin/hero",
+  buttonText: "Manage Hero Images",
+  },
+  {
     title: "Products & Categories",
     description:
       "Manage products, prices, availability, photos and categories.",
