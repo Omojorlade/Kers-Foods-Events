@@ -1,3 +1,4 @@
+import { readKersOrderLines } from "@/lib/kers-order-lines";
 
 import Link from "next/link";
 import { Suspense } from "react";
@@ -95,9 +96,15 @@ async function OrderDetailsContent({
     notFound();
   }
 
-  const items: OrderItem[] = Array.isArray(order.items)
-    ? order.items.filter(isOrderItem)
-    : [];
+  const orderLines = readKersOrderLines(order.items);
+
+  const items: OrderItem[] = orderLines.map((line) => ({
+    product_id: line.sourceId ?? line.key,
+    product_name: line.name,
+    quantity: line.quantity,
+    unit_price: line.unitPrice,
+    line_total: line.lineTotal,
+  }));
 
   const { data: savedQuote, error: quoteError } =
     await admin

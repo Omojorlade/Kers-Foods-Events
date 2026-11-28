@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
+import { ServiceBreakdownContent } from "@/components/admin/ServiceBreakdownContent";
 
 type PageProps = {
   searchParams: Promise<{ month?: string | string[] }>;
@@ -101,10 +102,29 @@ async function AnalyticsContent({ searchParams }: PageProps) {
   const receipts = receiptsResult.data ?? [];
   const balances = balancesResult.data ?? [];
   const thisMonth = receipts.filter((row) => row.month === `${month}-01`);
-  const categoryAmounts = categories.map((category) => ({
+  // Keep every classification returned by the existing verified-payment view.
+  // Mixed-service / future classifications must not disappear from the total.
+  const presentCategoryKeys = new Set(
+    thisMonth.map((row) => String(row.business_category ?? "unclassified"))
+  );
+  const displayCategories: { key: string; label: string }[] = [
+    ...categories,
+    ...[...presentCategoryKeys]
+      .filter((key) => !categories.some((category) => category.key === key))
+      .sort()
+      .map((key) => ({
+        key,
+        label: key === "mixed_services"
+          ? "Mixed services (not allocated)"
+          : key === "unclassified"
+            ? "Unclassified"
+            : key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()),
+      })),
+  ];
+  const categoryAmounts = displayCategories.map((category) => ({
     ...category,
     pence: thisMonth
-      .filter((row) => row.business_category === category.key)
+      .filter((row) => String(row.business_category ?? "unclassified") === category.key)
       .reduce((sum, row) => sum + Number(row.total_pence ?? 0), 0),
   }));
   const monthlyTotal = categoryAmounts.reduce((sum, row) => sum + row.pence, 0);
@@ -175,10 +195,10 @@ async function AnalyticsContent({ searchParams }: PageProps) {
 
       <section className="rounded-xl bg-white p-6 shadow-sm">
         <h2 className="font-serif text-2xl text-[#103F32]">
-          Payments Received by Business Category
+          Verified Payments — Existing Order Classification
         </h2>
         <p className="mt-2 text-sm text-gray-600">
-          {labelMonth(month)} · Verified payments only
+          {labelMonth(month)} · Verified payments only. A mixed-service order may appear in an unallocated category; these figures are not apportioned by service.
         </p>
         <div className="mt-6 space-y-5">
           {categoryAmounts.map((item) => (
@@ -229,8 +249,9 @@ async function AnalyticsContent({ searchParams }: PageProps) {
         These figures show verified cash receipts, not profit or formal accrual revenue.
         Deposits count in the month received. Current outstanding balances are a
         snapshot across active quoted/confirmed orders, not a monthly amount.
-        For now each order has one business category; mixed-category allocation and
-        refunds will require additional reporting logic before production use.
+        The category chart uses the existing order-level classification, not
+        verified per-service allocation. Mixed-service payments and refunds need
+        a dedicated allocation policy before service revenue can be reported.
       </p>
     </div>
   );
@@ -250,10 +271,13 @@ export default function AdminAnalyticsPage({ searchParams }: PageProps) {
           Business Analytics
         </h1>
         <p className="mt-3 text-gray-600">
-          Monthly verified payments for KERS Foods & Events.
+          Verified payments, outstanding balances and service requests for KERS Foods & Events.
         </p>
         <Suspense fallback={<p role="status" className="mt-8 text-gray-600">Loading analytics...</p>}>
           <AnalyticsContent searchParams={searchParams} />
+        </Suspense>
+        <Suspense fallback={<p role="status" className="mt-8 text-gray-600">Loading service breakdown...</p>}>
+          <ServiceBreakdownContent />
         </Suspense>
       </div>
     </main>

@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
@@ -29,7 +28,7 @@ const dashboardItems = [
   {
   title: "Service Images",
   description:
-    "Manage the four homepage service photographs",
+    "Manage homepage service photographs",
   href: "/admin/service-images",
   buttonText: "Manage Service Images",
   },
@@ -49,15 +48,22 @@ const dashboardItems = [
   },
   {
     title: "Catering & Events",
-    description: "Manage event enquiries and bookings.",
+    description: "Event enquiries and bookings are managed under Order Requests.",
     href: null,
     buttonText: null,
   },
   {
     title: "Rentals & Hire",
-    description: "Manage rental requests and availability.",
-    href: null,
-    buttonText: null,
+    description: "Manage rental categories, equipment, photographs, pricing and availability",
+    href: "/admin/rentals",
+    buttonText: "Manage Rentals",
+  },
+
+{
+    title: "Services Management",
+    description: "Manage current and future KERS services",
+    href: "/admin/services",
+    buttonText: "Manage Services",
   },
   {
     title: "Business Settings",
@@ -69,7 +75,7 @@ const dashboardItems = [
   {
     title: "Business Analytics",
     description:
-      "View verified monthly payments by business category.",
+      "View verified payments, order balances and service request breakdowns.",
     href: "/admin/analytics",
     buttonText: "View Analytics",
   },

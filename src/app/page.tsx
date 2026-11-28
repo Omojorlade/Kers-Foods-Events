@@ -1,5 +1,4 @@
 
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FeaturedProducts } from "@/components/featured-products";
@@ -7,32 +6,6 @@ import HeroCarouselServer from "@/components/home/HeroCarouselServer";
 import HomeServiceCards from "@/components/home/HomeServiceCards";
 import RecentEvents from "@/components/home/RecentEvents";
 
-const services = [
-  {
-    name: "Catering",
-    description: "Authentic food for occasions of every size.",
-    url: "/catering",
-    image: "/images/catering.svg",
-  },
-  {
-    name: "Pastries & Bakes",
-    description: "Freshly made treats, savouries and seasonal boxes.",
-    url: "/shop",
-    image: "/images/pastries.svg",
-  },
-  {
-    name: "Event Decoration",
-    description: "Thoughtful styling for memorable celebrations.",
-    url: "/event-decoration",
-    image: "/images/decor.svg",
-  },
-  {
-    name: "Rentals & Hire",
-    description: "Chairs, tables, marquees and event equipment.",
-    url: "/rentals",
-    image: "/images/rentals.svg",
-  },
-];
 
 export default function Home() {
   return (
